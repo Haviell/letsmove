@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarefas - Let's Move</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --roxo-escuro: #2a1437;
+            --roxo: #4a2a7a;
+            --roxo-claro: #7b4fbb;
+            --roxo-pastel: #9d7ad6;
+            --cinza-escuro: #1a1a1a;
+            --cinza: #2d2d2d;
+            --cinza-claro: #3d3d3d;
+            --branco: #f0f0f0;
+            --verde: #2ecc71;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--roxo-escuro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .sports-container {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--branco);
+            animation: iconAnimation 12s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* Cores e atrasos para cada ícone */
+        .sport-icon:nth-child(1) { background: #e74c3c; animation-delay: 0s; }    /* Basquete */
+        .sport-icon:nth-child(2) { background: #3498db; animation-delay: 1s; }    /* Futebol */
+        .sport-icon:nth-child(3) { background: #2ecc71; animation-delay: 2s; }    /* Tênis */
+        .sport-icon:nth-child(4) { background: #f1c40f; animation-delay: 3s; }    /* Vôlei */
+        .sport-icon:nth-child(5) { background: #9b59b6; animation-delay: 4s; }    /* Beisebol */
+        .sport-icon:nth-child(6) { background: #1abc9c; animation-delay: 5s; }    /* Rugby */
+        .sport-icon:nth-child(7) { background: #e67e22; animation-delay: 6s; }    /* Handebol */
+        .sport-icon:nth-child(8) { background: #d35400; animation-delay: 7s; }    /* Badminton */
+        .sport-icon:nth-child(9) { background: #27ae60; animation-delay: 8s; }    /* Ciclismo */
+        .sport-icon:nth-child(10) { background: #2980b9; animation-delay: 9s; }   /* Natação */
+        .sport-icon:nth-child(11) { background: #8e44ad; animation-delay: 10s; }  /* Ginástica */
+        .sport-icon:nth-child(12) { background: #c0392b; animation-delay: 11s; }  /* Boxe */
+        
+        @keyframes iconAnimation {
+            0%, 7% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            }
+            8%, 100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotateY(180deg);
+            }
+        }
+        
+        .loading-text {
+            color: var(--branco);
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        .loading-bar {
+            width: 250px;
+            height: 6px;
+            background: var(--cinza);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--roxo-pastel), var(--roxo-claro));
+            border-radius: 3px;
+            animation: loading 3.5s ease-in-out forwards;
+        }
+        
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--branco);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+        
+        .content-section {
+            background: var(--cinza);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .content-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--roxo-pastel);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--branco);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .btn-option {
+            flex: 1;
+            padding: 12px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--branco);
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .btn-option:hover {
+            background: var(--roxo);
+            transform: translateY(-2px);
+        }
+        
+        .btn-option.active {
+            background: var(--roxo);
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--roxo-claro), var(--roxo));
+        }
+        
+        /* Estilos específicos para Tarefas */
+        .aluno-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--cinza-claro);
+            background: var(--cinza);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .aluno-item:hover {
+            background: var(--cinza-claro);
+            transform: translateX(5px);
+        }
+        
+        .aluno-info {
+            flex: 1;
+        }
+        
+        .aluno-nome {
+            font-weight: 500;
+            color: var(--branco);
+        }
+        
+        .aluno-ra {
+            font-size: 0.9rem;
+            color: var(--roxo-pastel);
+        }
+        
+        .aluno-status {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .nota-input {
+            width: 60px;
+            padding: 8px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 4px;
+            color: var(--branco);
+            text-align: center;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--roxo-pastel);
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+        }
+        
+        /* Nova seção de visualização */
+        .tarefas-salvas {
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .tarefa-card {
+            background: var(--roxo-escuro);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--roxo-pastel);
+        }
+        
+        .tarefa-card h4 {
+            color: var(--roxo-pastel);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tarefa-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        
+        .tarefa-info p {
+            margin: 5px 0;
+        }
+        
+        .tarefa-info strong {
+            color: var(--roxo-pastel);
+        }
+        
+        .data-com-hora {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--roxo-pastel);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--cinza);
+            border-radius: 8px;
+            margin-top: auto;
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+        }
+        
+        @media (max-width: 600px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .aluno-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .aluno-status {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .sports-container {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .sport-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .loading-bar {
+                width: 200px;
+            }
+            
+            .content-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="sports-container">
+            <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+            <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+            <div class="sport-icon"><i class="fas fa-volleyball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-baseball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-football-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-bowling-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-hockey-puck"></i></div>
+            <div class="sport-icon"><i class="fas fa-bicycle"></i></div>
+            <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+            <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="sport-icon"><i class="fas fa-boxing-glove"></i></div>
+        </div>
+        <div class="loading-text">Carregando Tarefas...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1><i class="fas fa-tasks"></i> Tarefas</h1>
+        </header>
+
+        <div class="content-section">
+            <div class="form-group">
+                <label for="bimestre-tarefa">Selecione o Bimestre:</label>
+                <select id="bimestre-tarefa" class="form-control">
+                    <option value="1">1º Bimestre</option>
+                    <option value="2">2º Bimestre</option>
+                    <option value="3">3º Bimestre</option>
+                    <option value="4">4º Bimestre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="turma-tarefa">Selecione a Turma:</label>
+                <select id="turma-tarefa" class="form-control">
+                    <option value="">Carregando turmas...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data-tarefa">Data da Tarefa:</label>
+                <input type="date" id="data-tarefa" class="form-control">
+            </div>
+
+            <div class="form-group search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="busca-aluno-tarefa" class="form-control" placeholder="Pesquisar aluno...">
+            </div>
+
+            <div id="lista-alunos-tarefa">
+                <!-- Lista de alunos será gerada aqui -->
+                <p>Selecione uma turma para carregar os alunos</p>
+            </div>
+
+            <button class="btn-primary" id="salvar-tarefa">
+                <i class="fas fa-save"></i> Salvar Tarefas
+            </button>
+        </div>
+
+        <div class="content-section">
+            <h3><i class="fas fa-history"></i> Tarefas Salvas</h3>
+            <div id="tarefas-salvas" class="tarefas-salvas">
+                <!-- As tarefas salvas serão inseridas aqui pelo JavaScript -->
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Desenvolvido por G-Company</p>
+        </footer>
+    </div>
+    <script>
+        // Simula o carregamento da página
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.querySelector('.loading-screen').style.opacity = '0';
+                document.querySelector('.container').style.opacity = '1';
+                
+                setTimeout(function() {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }, 500);
+            }, 3500);
+        });
+
+        // Carrega turmas do localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const selectTurma = document.getElementById('turma-tarefa');
+            
+            if(turmas.length > 0) {
+                selectTurma.innerHTML = '';
+                turmas.forEach(turma => {
+                    const option = document.createElement('option');
+                    option.value = turma.id;
+                    option.textContent = turma.nome;
+                    selectTurma.appendChild(option);
+                });
+            } else {
+                selectTurma.innerHTML = '<option value="">Nenhuma turma cadastrada</option>';
+            }
+            
+            // Carrega alunos quando seleciona turma
+            selectTurma.addEventListener('change', function() {
+                carregarAlunosTarefa(this.value);
+                carregarTarefasSalvas();
+            });
+            
+            // Carrega tarefas quando a data é selecionada
+            document.getElementById('data-tarefa').addEventListener('change', function() {
+                carregarTarefasSalvas();
+            });
+            
+            // Filtro de busca de alunos
+            document.getElementById('busca-aluno-tarefa').addEventListener('input', function() {
+                filtrarAlunos(this.value);
+            });
+            
+            // Inicializa a visualização de tarefas salvas
+            carregarTarefasSalvas();
+        });
+        
+        function carregarAlunosTarefa(idTurma) {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id == idTurma);
+            
+            if(turma && turma.alunos) {
+                const lista = document.getElementById('lista-alunos-tarefa');
+                lista.innerHTML = '';
+                
+                turma.alunos.forEach(aluno => {
+                    const item = document.createElement('div');
+                    item.className = 'aluno-item';
+                    item.innerHTML = `
+                        <div class="aluno-info">
+                            <div class="aluno-nome">${aluno.nome}</div>
+                            <div class="aluno-ra">RA: ${aluno.ra}</div>
+                        </div>
+                        <div class="aluno-status">
+                            <div class="btn-group">
+                                <button class="btn-option active" data-value="realizado">Realizado</button>
+                                <button class="btn-option" data-value="nao-realizado">Não Realizado</button>
+                            </div>
+                            <input type="number" class="nota-input" min="0" max="10" step="0.5" placeholder="Nota">
+                        </div>
+                    `;
+                    lista.appendChild(item);
+                    
+                    // Adiciona eventos aos botões
+                    item.querySelectorAll('.btn-option').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const group = this.parentElement;
+                            group.querySelectorAll('.btn-option').forEach(b => {
+                                b.classList.remove('active');
+                            });
+                            this.classList.add('active');
+                        });
+                    });
+                    
+                    // Adiciona evento ao campo de nota
+                    const notaInput = item.querySelector('.nota-input');
+                    notaInput.addEventListener('change', function() {
+                        let valor = parseFloat(this.value);
+                        if (isNaN(valor)) valor = 0;
+                        if (valor < 0) this.value = 0;
+                        if (valor > 10) this.value = 10;
+                    });
+                });
+            } else {
+                document.getElementById('lista-alunos-tarefa').innerHTML = '<p>Nenhum aluno encontrado nesta turma.</p>';
+            }
+        }
+        
+        function filtrarAlunos(termo) {
+            const alunosItems = document.querySelectorAll('.aluno-item');
+            termo = termo.toLowerCase();
+            
+            alunosItems.forEach(item => {
+                const nome = item.querySelector('.aluno-nome').textContent.toLowerCase();
+                const ra = item.querySelector('.aluno-ra').textContent.toLowerCase();
+                
+                if (nome.includes(termo) || ra.includes(termo)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Salvar status da tarefa
+        document.getElementById('salvar-tarefa').addEventListener('click', function() {
+            const turmaId = document.getElementById('turma-tarefa').value;
+            const dataTarefa = document.getElementById('data-tarefa').value;
+            
+            if(!turmaId) {
+                alert('Selecione uma turma primeiro!');
+                return;
+            }
+            
+            if(!dataTarefa) {
+                alert('Selecione uma data para a tarefa!');
+                return;
+            }
+            
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id == turmaId);
+            
+            if(!turma || !turma.alunos) return;
+            
+            const tarefaData = {
+                id: Date.now(), // ID único para cada tarefa
+                bimestre: document.getElementById('bimestre-tarefa').value,
+                turmaId: turmaId,
+                turmaNome: document.getElementById('turma-tarefa').options[document.getElementById('turma-tarefa').selectedIndex].text,
+                data: dataTarefa,
+                timestamp: new Date().getTime(),
+                hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                alunos: []
+            };
+            
+            const alunosItems = document.querySelectorAll('#lista-alunos-tarefa .aluno-item');
+            alunosItems.forEach(item => {
+                if (item.style.display !== 'none') { // Apenas alunos visíveis (não filtrados)
+                    const ra = item.querySelector('.aluno-ra').textContent.match(/RA: (\d+)/)[1];
+                    const nome = item.querySelector('.aluno-nome').textContent;
+                    const status = item.querySelector('.btn-option.active').dataset.value;
+                    const notaInput = item.querySelector('.nota-input');
+                    const nota = notaInput.value ? parseFloat(notaInput.value) : null;
+                    
+                    tarefaData.alunos.push({
+                        ra: ra,
+                        nome: nome,
+                        status: status,
+                        nota: nota
+                    });
+                }
+            });
+            
+            let tarefas = JSON.parse(localStorage.getItem('tarefas')) || [];
+            tarefas.push(tarefaData);
+            localStorage.setItem('tarefas', JSON.stringify(tarefas));
+            
+            alert('Tarefa salva com sucesso!');
+            
+            // Atualiza a visualização
+            carregarTarefasSalvas();
+        });
+        
+        // Função para carregar tarefas salvas
+        function carregarTarefasSalvas() {
+            const dataSelecionada = document.getElementById('data-tarefa').value;
+            const turmaId = document.getElementById('turma-tarefa').value;
+            const tarefas = JSON.parse(localStorage.getItem('tarefas')) || [];
+            const tarefasSalvasDiv = document.getElementById('tarefas-salvas');
+            
+            // Filtra tarefas pela turma selecionada
+            let tarefasFiltradas = tarefas;
+            if (turmaId) {
+                tarefasFiltradas = tarefas.filter(tarefa => tarefa.turmaId === turmaId);
+            }
+            
+            // Se houver data selecionada, filtra por data também
+            if (dataSelecionada) {
+                tarefasFiltradas = tarefasFiltradas.filter(tarefa => tarefa.data === dataSelecionada);
+            }
+            
+            // Ordena por timestamp (mais recente primeiro)
+            tarefasFiltradas.sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (tarefasFiltradas.length > 0) {
+                tarefasSalvasDiv.innerHTML = '';
+                
+                tarefasFiltradas.forEach(tarefa => {
+                    const tarefaCard = document.createElement('div');
+                    tarefaCard.className = 'tarefa-card';
+                    
+                    // Contar alunos por status
+                    const realizados = tarefa.alunos.filter(a => a.status === 'realizado').length;
+                    const naoRealizados = tarefa.alunos.length - realizados;
+                    
+                    // Calcular média das notas (se houver)
+                    const alunosComNota = tarefa.alunos.filter(a => a.nota !== null);
+                    const media = alunosComNota.length > 0 ? 
+                        (alunosComNota.reduce((sum, aluno) => sum + aluno.nota, 0) / alunosComNota.length).toFixed(1) : 
+                        'N/A';
+                    
+                    tarefaCard.innerHTML = `
+                        <h4><i class="fas fa-tasks"></i> ${tarefa.turmaNome}</h4>
+                        <div class="tarefa-info">
+                            <p><strong>Bimestre:</strong> ${tarefa.bimestre}º</p>
+                            <p><strong>Realizados:</strong> ${realizados} | <strong>Não Realizados:</strong> ${naoRealizados}</p>
+                            <p><strong>Média da Turma:</strong> ${media}</p>
+                            <div class="data-com-hora">
+                                <span>${formatarData(tarefa.data)}</span>
+                                <span>${tarefa.hora}</span>
+                            </div>
+                        </div>
+                    `;
+                    tarefasSalvasDiv.appendChild(tarefaCard);
+                });
+            } else {
+                tarefasSalvasDiv.innerHTML = '<p>Nenhuma tarefa salva para os filtros selecionados.</p>';
+            }
+        }
+        
+        // Função auxiliar para formatar data
+        function formatarData(data) {
+            if (!data) return '';
+            const partes = data.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+    </script>
+</body>
+</html>

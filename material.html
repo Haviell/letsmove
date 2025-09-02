@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Material Digital - Let's Move</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --roxo-escuro: #2a1437;
+            --roxo: #4a2a7a;
+            --roxo-claro: #7b4fbb;
+            --roxo-pastel: #9d7ad6;
+            --cinza-escuro: #1a1a1a;
+            --cinza: #2d2d2d;
+            --cinza-claro: #3d3d3d;
+            --branco: #f0f0f0;
+            --verde: #2ecc71;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Loading Screen - Atualizado */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--roxo-escuro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .sports-container {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--branco);
+            animation: iconAnimation 12s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* Cores e atrasos para cada ícone - Atualizado */
+        .sport-icon:nth-child(1) { background: #e74c3c; animation-delay: 0s; }    /* Basquete */
+        .sport-icon:nth-child(2) { background: #3498db; animation-delay: 1s; }    /* Futebol */
+        .sport-icon:nth-child(3) { background: #2ecc71; animation-delay: 2s; }    /* Tênis */
+        .sport-icon:nth-child(4) { background: #f1c40f; animation-delay: 3s; }    /* Vôlei */
+        .sport-icon:nth-child(5) { background: #9b59b6; animation-delay: 4s; }    /* Beisebol */
+        .sport-icon:nth-child(6) { background: #1abc9c; animation-delay: 5s; }    /* Rugby */
+        .sport-icon:nth-child(7) { background: #e67e22; animation-delay: 6s; }    /* Handebol */
+        .sport-icon:nth-child(8) { background: #d35400; animation-delay: 7s; }    /* Badminton */
+        .sport-icon:nth-child(9) { background: #27ae60; animation-delay: 8s; }    /* Ciclismo */
+        .sport-icon:nth-child(10) { background: #2980b9; animation-delay: 9s; }   /* Natação */
+        .sport-icon:nth-child(11) { background: #8e44ad; animation-delay: 10s; }  /* Ginástica */
+        .sport-icon:nth-child(12) { background: #c0392b; animation-delay: 11s; }  /* Boxe */
+        
+        @keyframes iconAnimation {
+            0%, 7% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            }
+            8%, 100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotateY(180deg);
+            }
+        }
+        
+        .loading-text {
+            color: var(--branco);
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        .loading-bar {
+            width: 250px;
+            height: 6px;
+            background: var(--cinza);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--roxo-pastel), var(--roxo-claro));
+            border-radius: 3px;
+            animation: loading 3.5s ease-in-out forwards;
+        }
+        
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--branco);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+        
+        .content-section {
+            background: var(--cinza);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .content-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--roxo-pastel);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--branco);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
+        .btn-option {
+            flex: 1;
+            padding: 12px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--branco);
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .btn-option:hover {
+            background: var(--roxo);
+            transform: translateY(-2px);
+        }
+        
+        .btn-option.active {
+            background: var(--roxo);
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--roxo-claro), var(--roxo));
+        }
+        
+        /* Nova seção de visualização */
+        .aulas-salvas {
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .aula-card {
+            background: var(--roxo-escuro);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--roxo-pastel);
+        }
+        
+        .aula-card h4 {
+            color: var(--roxo-pastel);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .aula-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        
+        .aula-info p {
+            margin: 5px 0;
+        }
+        
+        .aula-info strong {
+            color: var(--roxo-pastel);
+        }
+        
+        .data-com-hora {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--roxo-pastel);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--cinza);
+            border-radius: 8px;
+            margin-top: auto;
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+        }
+        
+        @media (max-width: 600px) {
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .sports-container {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .sport-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .loading-bar {
+                width: 200px;
+            }
+            
+            .content-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="sports-container">
+            <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+            <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+            <div class="sport-icon"><i class="fas fa-volleyball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-baseball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-football-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-bowling-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-hockey-puck"></i></div>
+            <div class="sport-icon"><i class="fas fa-bicycle"></i></div>
+            <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+            <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="sport-icon"><i class="fas fa-boxing-glove"></i></div>
+        </div>
+        <div class="loading-text">Carregando Material Digital...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1><i class="fas fa-book"></i> Material Digital</h1>
+        </header>
+
+        <div class="content-section">
+            <div class="form-group">
+                <label for="turma">Selecione a Turma:</label>
+                <select id="turma" class="form-control">
+                    <option value="">Carregando turmas...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bimestre">Selecione o Bimestre:</label>
+                <select id="bimestre" class="form-control">
+                    <option value="1">1º Bimestre</option>
+                    <option value="2">2º Bimestre</option>
+                    <option value="3">3º Bimestre</option>
+                    <option value="4">4º Bimestre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data-aula">Data da Aula:</label>
+                <input type="date" id="data-aula" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Tipo da Aula:</label>
+                <div class="btn-group">
+                    <button class="btn-option active" data-value="pratica">Prática</button>
+                    <button class="btn-option" data-value="teorica">Teórica</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Status:</label>
+                <div class="btn-group">
+                    <button class="btn-option active" data-value="realizada">Realizada</button>
+                    <button class="btn-option" data-value="interrompida">Interrompida</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="material">Material Digital:</label>
+                <input type="file" id="material" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="descricao">Descrição da Aula:</label>
+                <textarea id="descricao" class="form-control" rows="4"></textarea>
+            </div>
+
+            <button class="btn-primary" id="salvar-material">
+                <i class="fas fa-save"></i> Salvar Registro
+            </button>
+        </div>
+
+        <div class="content-section">
+            <h3><i class="fas fa-history"></i> Aulas Salvas</h3>
+            <div id="aulas-salvas" class="aulas-salvas">
+                <!-- As aulas salvas serão inseridas aqui pelo JavaScript -->
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Desenvolvido por G-Company</p>
+        </footer>
+    </div>
+    <script>
+        // Simula o carregamento da página
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.querySelector('.loading-screen').style.opacity = '0';
+                document.querySelector('.container').style.opacity = '1';
+                
+                setTimeout(function() {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }, 500);
+            }, 3500);
+        });
+
+        // Carrega turmas do localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const selectTurma = document.getElementById('turma');
+            
+            if(turmas.length > 0) {
+                selectTurma.innerHTML = '';
+                turmas.forEach(turma => {
+                    const option = document.createElement('option');
+                    option.value = turma.id;
+                    option.textContent = turma.nome;
+                    selectTurma.appendChild(option);
+                });
+            } else {
+                selectTurma.innerHTML = '<option value="">Nenhuma turma cadastrada</option>';
+            }
+            
+            // Carrega aulas salvas
+            carregarAulasSalvas();
+        });
+        
+        // Carrega aulas quando a data é selecionada
+        document.getElementById('data-aula').addEventListener('change', function() {
+            carregarAulasSalvas();
+        });
+        
+        // Sistema de armazenamento
+        document.getElementById('salvar-material').addEventListener('click', function() {
+            const turmaId = document.getElementById('turma').value;
+            const turmaNome = document.getElementById('turma').options[document.getElementById('turma').selectedIndex].text;
+            
+            if (!turmaId) {
+                alert('Selecione uma turma primeiro!');
+                return;
+            }
+            
+            const aula = {
+                id: Date.now(), // ID único para cada aula
+                turmaId: turmaId,
+                turmaNome: turmaNome,
+                bimestre: document.getElementById('bimestre').value,
+                data: document.getElementById('data-aula').value,
+                tipo: document.querySelector('.btn-group button.active[data-value]').dataset.value,
+                status: document.querySelectorAll('.btn-group')[1].querySelector('.active').dataset.value,
+                material: document.getElementById('material').files[0]?.name || '',
+                descricao: document.getElementById('descricao').value,
+                timestamp: new Date().getTime(),
+                hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            let aulas = JSON.parse(localStorage.getItem('aulas')) || [];
+            
+            // Adiciona a nova aula (não substitui as existentes)
+            aulas.push(aula);
+            localStorage.setItem('aulas', JSON.stringify(aulas));
+            
+            alert('Registro salvo com sucesso!');
+            
+            // Limpa os campos
+            document.getElementById('material').value = '';
+            document.getElementById('descricao').value = '';
+            
+            // Atualiza a visualização
+            carregarAulasSalvas();
+        });
+        
+        // Ativação dos botões de opção
+        document.querySelectorAll('.btn-option').forEach(button => {
+            button.addEventListener('click', function() {
+                const group = this.parentElement;
+                group.querySelectorAll('.btn-option').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Função para carregar aulas salvas
+        function carregarAulasSalvas() {
+            const dataSelecionada = document.getElementById('data-aula').value;
+            const turmaId = document.getElementById('turma').value;
+            const aulas = JSON.parse(localStorage.getItem('aulas')) || [];
+            const aulasSalvasDiv = document.getElementById('aulas-salvas');
+            
+            // Filtra aulas pela turma selecionada
+            let aulasFiltradas = aulas;
+            if (turmaId) {
+                aulasFiltradas = aulas.filter(aula => aula.turmaId === turmaId);
+            }
+            
+            // Se houver data selecionada, filtra por data também
+            if (dataSelecionada) {
+                aulasFiltradas = aulasFiltradas.filter(aula => aula.data === dataSelecionada);
+            }
+            
+            // Ordena por timestamp (mais recente primeiro)
+            aulasFiltradas.sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (aulasFiltradas.length > 0) {
+                aulasSalvasDiv.innerHTML = '';
+                
+                aulasFiltradas.forEach(aula => {
+                    const aulaCard = document.createElement('div');
+                    aulaCard.className = 'aula-card';
+                    aulaCard.innerHTML = `
+                        <h4><i class="fas fa-chalkboard-teacher"></i> ${aula.turmaNome}</h4>
+                        <div class="aula-info">
+                            <p><strong>Bimestre:</strong> ${aula.bimestre}º</p>
+                            <p><strong>Tipo:</strong> ${formatarTipo(aula.tipo)}</p>
+                            <p><strong>Status:</strong> ${formatarStatus(aula.status)}</p>
+                            <p><strong>Material:</strong> ${aula.material || 'Nenhum arquivo'}</p>
+                            <p><strong>Descrição:</strong> ${aula.descricao || 'Nenhuma descrição'}</p>
+                            <div class="data-com-hora">
+                                <span>${formatarData(aula.data)}</span>
+                                <span>${aula.hora}</span>
+                            </div>
+                        </div>
+                    `;
+                    aulasSalvasDiv.appendChild(aulaCard);
+                });
+            } else {
+                aulasSalvasDiv.innerHTML = '<p>Nenhuma aula salva para os filtros selecionados.</p>';
+            }
+            
+            // Atualiza o calendário para mostrar datas com registros
+            atualizarCalendario();
+        }
+        
+        // Função para atualizar o calendário com marcações
+        function atualizarCalendario() {
+            // Esta função precisaria de uma biblioteca de calendário mais avançada
+            // Para uma implementação simples, podemos apenas adicionar um título com as datas que têm registros
+            const turmaId = document.getElementById('turma').value;
+            const aulas = JSON.parse(localStorage.getItem('aulas')) || [];
+            
+            // Filtra aulas pela turma selecionada
+            let aulasFiltradas = aulas;
+            if (turmaId) {
+                aulasFiltradas = aulas.filter(aula => aula.turmaId === turmaId);
+            }
+            
+            // Obtém datas únicas com registros
+            const datasComRegistros = [...new Set(aulasFiltradas.map(aula => aula.data))];
+            
+            // Adiciona um título informativo
+            const dataInput = document.getElementById('data-aula');
+            if (datasComRegistros.length > 0) {
+                dataInput.title = `Datas com registros: ${datasComRegistros.join(', ')}`;
+            } else {
+                dataInput.title = 'Nenhuma data com registros';
+            }
+        }
+        
+        // Funções auxiliares
+        function formatarTipo(tipo) {
+            const tipos = {
+                'pratica': 'Prática',
+                'teorica': 'Teórica'
+            };
+            return tipos[tipo] || tipo;
+        }
+        
+        function formatarStatus(status) {
+            const statusMap = {
+                'realizada': 'Realizada',
+                'interrompida': 'Interrompida'
+            };
+            return statusMap[status] || status;
+        }
+        
+        function formatarData(data) {
+            if (!data) return '';
+            const partes = data.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+    </script>
+</body>
+</html>

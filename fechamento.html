@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fechamento - Let's Move</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --roxo-escuro: #2a1437;
+            --roxo: #4a2a7a;
+            --roxo-claro: #7b4fbb;
+            --roxo-pastel: #9d7ad6;
+            --cinza-escuro: #1a1a1a;
+            --cinza: #2d2d2d;
+            --cinza-claro: #3d3d3d;
+            --branco: #f0f0f0;
+            --verde: #2ecc71;
+            --vermelho: #e74c3c;
+            --amarelo: #f1c40f;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+       
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--roxo-escuro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+       
+        .sports-container {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+       
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--branco);
+            animation: iconAnimation 12s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+       
+        .sport-icon:nth-child(1) { background: #e74c3c; animation-delay: 0s; }
+        .sport-icon:nth-child(2) { background: #3498db; animation-delay: 1s; }
+        .sport-icon:nth-child(3) { background: #2ecc71; animation-delay: 2s; }
+        .sport-icon:nth-child(4) { background: #f1c40f; animation-delay: 3s; }
+        .sport-icon:nth-child(5) { background: #9b59b6; animation-delay: 4s; }
+        .sport-icon:nth-child(6) { background: #1abc9c; animation-delay: 5s; }
+        .sport-icon:nth-child(7) { background: #e67e22; animation-delay: 6s; }
+        .sport-icon:nth-child(8) { background: #d35400; animation-delay: 7s; }
+        .sport-icon:nth-child(9) { background: #27ae60; animation-delay: 8s; }
+        .sport-icon:nth-child(10) { background: #2980b9; animation-delay: 9s; }
+        .sport-icon:nth-child(11) { background: #8e44ad; animation-delay: 10s; }
+        .sport-icon:nth-child(12) { background: #c0392b; animation-delay: 11s; }
+       
+        @keyframes iconAnimation {
+            0%, 7% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            }
+            8%, 100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotateY(180deg);
+            }
+        }
+       
+        .loading-text {
+            color: var(--branco);
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+       
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+       
+        .loading-bar {
+            width: 250px;
+            height: 6px;
+            background: var(--cinza);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+       
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--roxo-pastel), var(--roxo-claro));
+            border-radius: 3px;
+            animation: loading 3.5s ease-in-out forwards;
+        }
+       
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+       
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+       
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+       
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--branco);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+       
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+       
+        .content-section {
+            background: var(--cinza);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+       
+        .content-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+       
+        .form-group {
+            margin-bottom: 20px;
+        }
+       
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--roxo-pastel);
+        }
+       
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--branco);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+       
+        .form-control:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+       
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+       
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--roxo-claro), var(--roxo));
+        }
+       
+        .aluno-card {
+            background: var(--roxo-escuro);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid var(--roxo-pastel);
+        }
+       
+        .aluno-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+       
+        .aluno-header strong {
+            color: var(--roxo-pastel);
+            font-size: 1.1rem;
+        }
+       
+        .aluno-header span {
+            color: var(--branco);
+            background: var(--cinza-claro);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+       
+        .aluno-notas {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+       
+        .nota-item {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 6px;
+        }
+       
+        .nota-label {
+            font-size: 0.8rem;
+            color: var(--roxo-pastel);
+            margin-bottom: 5px;
+        }
+       
+        .nota-valor {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--branco);
+        }
+       
+        .media-final {
+            text-align: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--cinza-claro);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+       
+        .media-final strong {
+            color: var(--roxo-pastel);
+            font-size: 1.1rem;
+        }
+       
+        .edit-btn {
+            background: var(--roxo-pastel);
+            color: var(--branco);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+       
+        .edit-btn:hover {
+            background: var(--roxo-claro);
+            transform: translateY(-2px);
+        }
+       
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+       
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--roxo-pastel);
+        }
+       
+        .search-box input {
+            padding-left: 40px;
+        }
+       
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+       
+        .modal-content {
+            background: var(--cinza);
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+       
+        .modal-content h2 {
+            color: var(--roxo-pastel);
+            margin-bottom: 20px;
+        }
+       
+        .modal-content .form-group {
+            margin-bottom: 15px;
+        }
+       
+        .modal-content .btn-primary {
+            margin-top: 20px;
+        }
+       
+        .modal-content .btn-secondary {
+            background: var(--cinza-claro);
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+       
+        .modal-content .btn-secondary:hover {
+            background: var(--cinza);
+            transform: translateY(-3px);
+        }
+       
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--cinza);
+            border-radius: 8px;
+            margin-top: auto;
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+        }
+       
+        @media (max-width: 600px) {
+            .sports-container {
+                width: 120px;
+                height: 120px;
+            }
+           
+            .sport-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+           
+            .loading-bar {
+                width: 200px;
+            }
+           
+            .content-section {
+                padding: 20px 15px;
+            }
+           
+            .aluno-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+           
+            .aluno-notas {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="sports-container">
+            <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+            <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+            <div class="sport-icon"><i class="fas fa-volleyball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-baseball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-football-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-bowling-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-hockey-puck"></i></div>
+            <div class="sport-icon"><i class="fas fa-bicycle"></i></div>
+            <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+            <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="sport-icon"><i class="fas fa-boxing-glove"></i></div>
+        </div>
+        <div class="loading-text">Carregando Fechamento...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1><i class="fas fa-calculator"></i> Fechamento</h1>
+        </header>
+        <div class="content-section">
+            <div class="form-group">
+                <label for="bimestre-fechamento">Selecione o Bimestre:</label>
+                <select id="bimestre-fechamento" class="form-control">
+                    <option value="1">1º Bimestre</option>
+                    <option value="2">2º Bimestre</option>
+                    <option value="3">3º Bimestre</option>
+                    <option value="4">4º Bimestre</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="turma-fechamento">Selecione a Turma:</label>
+                <select id="turma-fechamento" class="form-control">
+                    <option value="">Selecione uma turma</option>
+                </select>
+            </div>
+            <div class="form-group search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="busca-aluno-fechamento" class="form-control" placeholder="Pesquisar aluno...">
+            </div>
+            <div id="resultados-fechamento">
+                <p style="text-align: center; color: var(--roxo-pastel);">Selecione um bimestre e uma turma para calcular as médias</p>
+            </div>
+        </div>
+        <div class="modal" id="edit-modal">
+            <div class="modal-content">
+                <h2>Editar Média Final</h2>
+                <div class="form-group">
+                    <label for="nova-media">Nova Média:</label>
+                    <input type="number" id="nova-media" class="form-control" step="0.1" min="0" max="10" placeholder="Digite a nova média (0-10)">
+                </div>
+                <button class="btn-primary" id="salvar-media">Salvar</button>
+                <button class="btn-secondary" id="cancelar-media">Cancelar</button>
+            </div>
+        </div>
+        <footer>
+            <p>&copy; 2025 Desenvolvido por G-Company</p>
+        </footer>
+    </div>
+    <script>
+        // Simula o carregamento da página
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.querySelector('.loading-screen').style.opacity = '0';
+                document.querySelector('.container').style.opacity = '1';
+               
+                setTimeout(function() {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }, 500);
+            }, 1500);
+           
+            inicializarPagina();
+        });
+
+        // Dados de exemplo
+        const dadosExemplo = {
+            turmas: [
+                {
+                    id: "turma-1",
+                    nome: "8º Ano A",
+                    alunos: [
+                        { id: "aluno-1", nome: "Ana Silva", ra: "123456" },
+                        { id: "aluno-2", nome: "Bruno Oliveira", ra: "234567" },
+                        { id: "aluno-3", nome: "Carla Santos", ra: "345678" }
+                    ]
+                },
+                {
+                    id: "turma-2",
+                    nome: "8º Ano B",
+                    alunos: [
+                        { id: "aluno-4", nome: "Daniel Costa", ra: "456789" },
+                        { id: "aluno-5", nome: "Elena Martins", ra: "567890" }
+                    ]
+                }
+            ],
+            aulasPraticas: [
+                {
+                    id: "aula-1",
+                    bimestre: "1",
+                    turmaId: "turma-1",
+                    alunos: [
+                        { ra: "123456", nome: "Ana Silva", nota: 8.5 },
+                        { ra: "234567", nome: "Bruno Oliveira", nota: 7.0 },
+                        { ra: "345678", nome: "Carla Santos", nota: 6.5 }
+                    ]
+                },
+                {
+                    id: "aula-2",
+                    bimestre: "1",
+                    turmaId: "turma-2",
+                    alunos: [
+                        { ra: "456789", nome: "Daniel Costa", nota: 9.0 },
+                        { ra: "567890", nome: "Elena Martins", nota: 8.0 }
+                    ]
+                }
+            ],
+            tarefasSP: [
+                {
+                    id: "tarefa-1",
+                    bimestre: "1",
+                    turmaId: "turma-1",
+                    alunos: [
+                        { ra: "123456", nome: "Ana Silva", nota: 9.0 },
+                        { ra: "234567", nome: "Bruno Oliveira", nota: 8.5 },
+                        { ra: "345678", nome: "Carla Santos", nota: 7.0 }
+                    ]
+                },
+                {
+                    id: "tarefa-2",
+                    bimestre: "1",
+                    turmaId: "turma-2",
+                    alunos: [
+                        { ra: "456789", nome: "Daniel Costa", nota: 8.0 },
+                        { ra: "567890", nome: "Elena Martins", nota: 9.5 }
+                    ]
+                }
+            ],
+            avaliacoes: [
+                {
+                    id: "avaliacao-1",
+                    bimestre: "1",
+                    turmaId: "turma-1",
+                    alunos: [
+                        { ra: "123456", nome: "Ana Silva", nota: 9.0 },
+                        { ra: "234567", nome: "Bruno Oliveira", nota: 8.5 },
+                        { ra: "345678", nome: "Carla Santos", nota: 7.5 }
+                    ]
+                },
+                {
+                    id: "avaliacao-2",
+                    bimestre: "1",
+                    turmaId: "turma-2",
+                    alunos: [
+                        { ra: "456789", nome: "Daniel Costa", nota: 8.0 },
+                        { ra: "567890", nome: "Elena Martins", nota: 9.0 }
+                    ]
+                }
+            ],
+            mediasFinais: [] // Armazena médias finais editadas
+        };
+
+        function inicializarPagina() {
+            const selectTurma = document.getElementById('turma-fechamento');
+            dadosExemplo.turmas.forEach(turma => {
+                const option = document.createElement('option');
+                option.value = turma.id;
+                option.textContent = turma.nome;
+                selectTurma.appendChild(option);
+            });
+
+            document.getElementById('bimestre-fechamento').addEventListener('change', calcularMedias);
+            document.getElementById('turma-fechamento').addEventListener('change', calcularMedias);
+            document.getElementById('busca-aluno-fechamento').addEventListener('input', calcularMedias);
+        }
+
+        function calcularMedias() {
+            const bimestre = document.getElementById('bimestre-fechamento').value;
+            const turmaId = document.getElementById('turma-fechamento').value;
+            const termoBusca = document.getElementById('busca-aluno-fechamento').value.toLowerCase();
+
+            if (!bimestre || !turmaId) return;
+
+            const turma = dadosExemplo.turmas.find(t => t.id === turmaId);
+            if (!turma || !turma.alunos) return;
+
+            const resultados = document.getElementById('resultados-fechamento');
+            resultados.innerHTML = '';
+
+            const alunosFiltrados = turma.alunos.filter(aluno =>
+                aluno.nome.toLowerCase().includes(termoBusca) ||
+                aluno.ra.toLowerCase().includes(termoBusca)
+            );
+
+            if (alunosFiltrados.length === 0) {
+                resultados.innerHTML = '<p style="text-align: center; color: var(--roxo-pastel);">Nenhum aluno encontrado</p>';
+                return;
+            }
+
+            alunosFiltrados.forEach(aluno => {
+                let notaAulaPratica = 0;
+                const aulaPratica = dadosExemplo.aulasPraticas.find(a =>
+                    a.bimestre === bimestre && a.turmaId === turmaId
+                );
+                if (aulaPratica) {
+                    const alunoAula = aulaPratica.alunos.find(a => a.ra === aluno.ra);
+                    if (alunoAula) notaAulaPratica = alunoAula.nota;
+                }
+
+                let pontosTarefaSP = 0;
+                const tarefaSP = dadosExemplo.tarefasSP.find(t =>
+                    t.bimestre === bimestre && t.turmaId === turmaId
+                );
+                if (tarefaSP) {
+                    const alunoTarefa = tarefaSP.alunos.find(a => a.ra === aluno.ra);
+                    if (alunoTarefa && alunoTarefa.nota) {
+                        pontosTarefaSP = alunoTarefa.nota >= 7 ? 2 : 1;
+                    }
+                }
+
+                let notaAvaliacao = 0;
+                const avaliacao = dadosExemplo.avaliacoes.find(a =>
+                    a.bimestre === bimestre && a.turmaId === turmaId
+                );
+                if (avaliacao) {
+                    const alunoAvaliacao = avaliacao.alunos.find(a => a.ra === aluno.ra);
+                    if (alunoAvaliacao) notaAvaliacao = alunoAvaliacao.nota;
+                }
+
+                // Verifica se há média editada para este aluno
+                const mediaEditada = dadosExemplo.mediasFinais.find(m =>
+                    m.ra === aluno.ra && m.bimestre === bimestre && m.turmaId === turmaId
+                );
+                let mediaFinal = mediaEditada ? mediaEditada.nota : 
+                    (notaAvaliacao * 0.6) + (notaAulaPratica * 0.2) + (pontosTarefaSP * 0.2);
+                const mediaArredondada = Math.round(mediaFinal * 10) / 10;
+
+                let corMedia = '#f0f0f0';
+                if (mediaArredondada >= 7) corMedia = '#2ecc71';
+                else if (mediaArredondada >= 6) corMedia = '#f1c40f';
+                else corMedia = '#e74c3c';
+
+                const card = document.createElement('div');
+                card.className = 'aluno-card';
+                card.innerHTML = `
+                    <div class="aluno-header">
+                        <strong>${aluno.nome}</strong>
+                        <span>RA: ${aluno.ra}</span>
+                    </div>
+                    <div class="aluno-notas">
+                        <div class="nota-item">
+                            <div class="nota-label">Avaliação</div>
+                            <div class="nota-valor">${notaAvaliacao.toFixed(1)}</div>
+                        </div>
+                        <div class="nota-item">
+                            <div class="nota-label">Aula Prática</div>
+                            <div class="nota-valor">${notaAulaPratica.toFixed(1)}</div>
+                        </div>
+                        <div class="nota-item">
+                            <div class="nota-label">Tarefa SP</div>
+                            <div class="nota-valor">${pontosTarefaSP.toFixed(1)}</div>
+                        </div>
+                    </div>
+                    <div class="media-final">
+                        <strong style="color: ${corMedia}">Média Final: ${mediaArredondada.toFixed(1)}</strong>
+                        <button class="edit-btn" onclick="abrirModalEditarMedia('${aluno.ra}', '${bimestre}', '${turmaId}', ${mediaArredondada})">Editar</button>
+                    </div>
+                `;
+                resultados.appendChild(card);
+            });
+        }
+
+        function abrirModalEditarMedia(ra, bimestre, turmaId, mediaAtual) {
+            const modal = document.getElementById('edit-modal');
+            const novaMediaInput = document.getElementById('nova-media');
+            novaMediaInput.value = mediaAtual;
+            modal.style.display = 'flex';
+
+            document.getElementById('salvar-media').onclick = function() {
+                const novaMedia = parseFloat(novaMediaInput.value);
+                if (isNaN(novaMedia) || novaMedia < 0 || novaMedia > 10) {
+                    alert('Por favor, insira uma média válida entre 0 e 10.');
+                    return;
+                }
+
+                // Atualiza ou adiciona a média editada
+                const indiceMedia = dadosExemplo.mediasFinais.findIndex(m =>
+                    m.ra === ra && m.bimestre === bimestre && m.turmaId === turmaId
+                );
+                if (indiceMedia >= 0) {
+                    dadosExemplo.mediasFinais[indiceMedia].nota = novaMedia;
+                } else {
+                    dadosExemplo.mediasFinais.push({ ra, bimestre, turmaId, nota: novaMedia });
+                }
+
+                calcularMedias();
+                modal.style.display = 'none';
+            };
+
+            document.getElementById('cancelar-media').onclick = function() {
+                modal.style.display = 'none';
+            };
+        }
+
+        function formatarData(data) {
+            if (!data) return '';
+            const partes = data.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+    </script>
+</body>
+</html>

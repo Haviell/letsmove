@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indicadores - Let's Move</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --roxo-escuro: #2a1437;
+            --roxo: #4a2a7a;
+            --roxo-claro: #7b4fbb;
+            --roxo-pastel: #9d7ad6;
+            --cinza-escuro: #1a1a1a;
+            --cinza: #2d2d2d;
+            --cinza-claro: #3d3d3d;
+            --branco: #f0f0f0;
+            --verde: #2ecc71;
+            --vermelho: #e74c3c;
+            --amarelo: #f1c40f;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--roxo-escuro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .sports-container {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--branco);
+            animation: iconAnimation 12s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .sport-icon:nth-child(1) { background: #e74c3c; animation-delay: 0s; }
+        .sport-icon:nth-child(2) { background: #3498db; animation-delay: 1s; }
+        .sport-icon:nth-child(3) { background: #2ecc71; animation-delay: 2s; }
+        .sport-icon:nth-child(4) { background: #f1c40f; animation-delay: 3s; }
+        .sport-icon:nth-child(5) { background: #9b59b6; animation-delay: 4s; }
+        .sport-icon:nth-child(6) { background: #1abc9c; animation-delay: 5s; }
+        .sport-icon:nth-child(7) { background: #e67e22; animation-delay: 6s; }
+        .sport-icon:nth-child(8) { background: #d35400; animation-delay: 7s; }
+        .sport-icon:nth-child(9) { background: #27ae60; animation-delay: 8s; }
+        .sport-icon:nth-child(10) { background: #2980b9; animation-delay: 9s; }
+        .sport-icon:nth-child(11) { background: #8e44ad; animation-delay: 10s; }
+        .sport-icon:nth-child(12) { background: #c0392b; animation-delay: 11s; }
+        
+        @keyframes iconAnimation {
+            0%, 7% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            }
+            8%, 100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotateY(180deg);
+            }
+        }
+        
+        .loading-text {
+            color: var(--branco);
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        .loading-bar {
+            width: 250px;
+            height: 6px;
+            background: var(--cinza);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--roxo-pastel), var(--roxo-claro));
+            border-radius: 3px;
+            animation: loading 3.5s ease-in-out forwards;
+        }
+        
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--branco);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+        
+        .content-section {
+            background: var(--cinza);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .content-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--roxo-pastel);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--branco);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--roxo-claro), var(--roxo));
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            background: var(--roxo-escuro);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid var(--roxo-pastel);
+        }
+        
+        .card h3 {
+            margin-top: 0;
+            color: var(--roxo-pastel);
+            text-align: center;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 150px;
+            width: 100%;
+        }
+        
+        /* Forms para turmas e alunos */
+        .turma-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+        }
+        
+        .turma-form input, .turma-form button {
+            height: 45px;
+        }
+        
+        .aluno-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .aluno-form input, .aluno-form button {
+            height: 45px;
+        }
+        
+        /* Lista de turmas e alunos */
+        .lista-container {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--cinza-claro);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .turma-item, .aluno-item {
+            background: var(--cinza-claro);
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .turma-item:last-child, .aluno-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .turma-nome, .aluno-nome {
+            font-weight: 500;
+        }
+        
+        .acoes {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-editar, .btn-excluir {
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        .btn-editar {
+            background: var(--roxo);
+            color: var(--branco);
+        }
+        
+        .btn-editar:hover {
+            background: var(--roxo-claro);
+        }
+        
+        .btn-excluir {
+            background: var(--vermelho);
+            color: var(--branco);
+        }
+        
+        .btn-excluir:hover {
+            background: #c0392b;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--cinza);
+            border-radius: 8px;
+            margin-top: auto;
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: var(--roxo-pastel);
+            padding: 15px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 600px) {
+            .turma-form, .aluno-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .sports-container {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .sport-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .loading-bar {
+                width: 200px;
+            }
+            
+            .content-section {
+                padding: 20px 15px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="sports-container">
+            <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+            <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+            <div class="sport-icon"><i class="fas fa-volleyball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-baseball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-football-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-bowling-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-hockey-puck"></i></div>
+            <div class="sport-icon"><i class="fas fa-bicycle"></i></div>
+            <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+            <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="sport-icon"><i class="fas fa-boxing-glove"></i></div>
+        </div>
+        <div class="loading-text">Carregando Indicadores...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1><i class="fas fa-chart-pie"></i> Indicadores</h1>
+        </header>
+
+        <div class="content-section">
+            <div class="form-group">
+                <label for="bimestre-indicadores">Selecione o Bimestre:</label>
+                <select id="bimestre-indicadores" class="form-control">
+                    <option value="1">1º Bimestre</option>
+                    <option value="2">2º Bimestre</option>
+                    <option value="3">3º Bimestre</option>
+                    <option value="4">4º Bimestre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="turma-indicadores">Selecione a Turma:</label>
+                <select id="turma-indicadores" class="form-control">
+                    <option value="">Carregando turmas...</option>
+                </select>
+            </div>
+
+            <div class="dashboard-grid" id="dashboard-cards">
+                <div class="card">
+                    <h3><i class="fas fa-running"></i> Aulas Práticas</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-aulas"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-tasks"></i> Tarefa SP</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-tarefas"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-graduation-cap"></i> Aprovação</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-aprovacao"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-star"></i> Notas > 7</h3>
+                    <div class="chart-container">
+                        <canvas id="chart-notas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2 style="text-align: center; margin-bottom: 15px; color: var(--roxo-pastel);">
+                <i class="fas fa-users-cog"></i> Gerenciar Turmas e Alunos
+            </h2>
+            
+            <div class="form-group">
+                <label>Adicionar Nova Turma:</label>
+                <div class="turma-form">
+                    <input type="text" id="nova-turma" class="form-control" placeholder="Nome da turma">
+                    <button class="btn-primary" id="add-turma">Adicionar</button>
+                </div>
+                
+                <div class="lista-container" id="lista-turmas">
+                    <p class="empty-message">Nenhuma turma cadastrada.</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Adicionar Aluno à Turma:</label>
+                <select id="turma-aluno" class="form-control">
+                    <option value="">Selecione a turma</option>
+                </select>
+                
+                <div class="aluno-form">
+                    <input type="text" id="aluno-nome" class="form-control" placeholder="Nome do aluno">
+                    <button class="btn-primary" id="add-aluno">Adicionar</button>
+                </div>
+                
+                <div class="lista-container" id="lista-alunos">
+                    <p class="empty-message">Selecione uma turma para ver os alunos.</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Desenvolvido por G-Company</p>
+        </footer>
+    </div>
+    <script>
+        // Variáveis para os gráficos
+        let chartAulas, chartTarefas, chartAprovacao, chartNotas;
+        
+        // Inicialização quando a página carrega
+        document.addEventListener('DOMContentLoaded', function() {
+            // Simula o carregamento da página
+            setTimeout(function() {
+                document.querySelector('.loading-screen').style.opacity = '0';
+                document.querySelector('.container').style.opacity = '1';
+                
+                setTimeout(function() {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }, 500);
+            }, 1500);
+            
+            // Inicializa dados de exemplo
+            inicializarDadosExemplo();
+            
+            // Carrega turmas
+            carregarTurmas();
+            
+            // Inicializa gráficos
+            inicializarGraficos();
+            
+            // Configura eventos
+            configurarEventos();
+        });
+        
+        // Configura todos os eventos da página
+        function configurarEventos() {
+            // Eventos para select de bimestre e turma
+            document.getElementById('bimestre-indicadores').addEventListener('change', atualizarGraficos);
+            document.getElementById('turma-indicadores').addEventListener('change', function() {
+                atualizarGraficos();
+                // Atualiza também o select de turma para alunos
+                document.getElementById('turma-aluno').value = this.value;
+                if (this.value) {
+                    carregarAlunos(this.value);
+                }
+            });
+            
+            // Evento para select de turma no formulário de alunos
+            document.getElementById('turma-aluno').addEventListener('change', function() {
+                if (this.value) {
+                    carregarAlunos(this.value);
+                }
+            });
+            
+            // Evento para adicionar turma
+            document.getElementById('add-turma').addEventListener('click', adicionarTurma);
+            
+            // Evento para adicionar aluno
+            document.getElementById('add-aluno').addEventListener('click', adicionarAluno);
+            
+            // Eventos delegados para os botões de editar e excluir
+            document.getElementById('lista-turmas').addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-editar') || e.target.parentElement.classList.contains('btn-editar')) {
+                    const btn = e.target.classList.contains('btn-editar') ? e.target : e.target.parentElement;
+                    editarTurma(btn.dataset.id);
+                }
+                if (e.target.classList.contains('btn-excluir') || e.target.parentElement.classList.contains('btn-excluir')) {
+                    const btn = e.target.classList.contains('btn-excluir') ? e.target : e.target.parentElement;
+                    excluirTurma(btn.dataset.id);
+                }
+            });
+            
+            document.getElementById('lista-alunos').addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-editar') || e.target.parentElement.classList.contains('btn-editar')) {
+                    const btn = e.target.classList.contains('btn-editar') ? e.target : e.target.parentElement;
+                    editarAluno(btn.dataset.turma, btn.dataset.id);
+                }
+                if (e.target.classList.contains('btn-excluir') || e.target.parentElement.classList.contains('btn-excluir')) {
+                    const btn = e.target.classList.contains('btn-excluir') ? e.target : e.target.parentElement;
+                    excluirAluno(btn.dataset.turma, btn.dataset.id);
+                }
+            });
+        }
+        
+        // Inicializa dados de exemplo
+        function inicializarDadosExemplo() {
+            // Verifica se já existem dados
+            if (!localStorage.getItem('turmas')) {
+                const turmas = [
+                    {
+                        id: 'turma-1',
+                        nome: '8º Ano A',
+                        alunos: [
+                            { id: 'aluno-1', nome: 'Ana Silva', ra: '123456' },
+                            { id: 'aluno-2', nome: 'Bruno Oliveira', ra: '234567' },
+                            { id: 'aluno-3', nome: 'Carla Santos', ra: '345678' }
+                        ]
+                    },
+                    {
+                        id: 'turma-2',
+                        nome: '8º Ano B',
+                        alunos: [
+                            { id: 'aluno-4', nome: 'Daniel Costa', ra: '456789' },
+                            { id: 'aluno-5', nome: 'Elena Martins', ra: '567890' }
+                        ]
+                    }
+                ];
+                localStorage.setItem('turmas', JSON.stringify(turmas));
+            }
+            
+            // Dados para os gráficos
+            if (!localStorage.getItem('aulas-praticas')) {
+                const aulasPraticas = [
+                    {
+                        id: 'aula-1',
+                        bimestre: '1',
+                        turma: 'turma-1',
+                        data: '2025-03-15',
+                        descricao: 'Aula de Vôlei',
+                        status: 'realizada',
+                        alunos: [
+                            { ra: '123456', nome: 'Ana Silva', presente: true, nota: 8.5 },
+                            { ra: '234567', nome: 'Bruno Oliveira', presente: true, nota: 7.0 },
+                            { ra: '345678', nome: 'Carla Santos', presente: false, nota: 0 }
+                        ]
+                    }
+                ];
+                localStorage.setItem('aulas-praticas', JSON.stringify(aulasPraticas));
+            }
+            
+            if (!localStorage.getItem('tarefas-sp')) {
+                const tarefasSP = [
+                    {
+                        id: 'tarefa-1',
+                        bimestre: '1',
+                        turma: 'turma-1',
+                        descricao: 'Pesquisa sobre Olimpíadas',
+                        dataEntrega: '2025-03-20',
+                        alunos: [
+                            { ra: '123456', nome: 'Ana Silva', status: 'realizado', pontos: 9 },
+                            { ra: '234567', nome: 'Bruno Oliveira', status: 'realizado', pontos: 8 },
+                            { ra: '345678', nome: 'Carla Santos', status: 'pendente', pontos: 0 }
+                        ]
+                    }
+                ];
+                localStorage.setItem('tarefas-sp', JSON.stringify(tarefasSP));
+            }
+            
+            if (!localStorage.getItem('avaliacoes')) {
+                const avaliacoes = [
+                    {
+                        id: 'avaliacao-1',
+                        bimestre: '1',
+                        turma: 'turma-1',
+                        descricao: 'Prova Teórica - Esportes Coletivos',
+                        data: '2025-03-25',
+                        alunos: [
+                            { ra: '123456', nome: 'Ana Silva', nota: 9.0 },
+                            { ra: '234567', nome: 'Bruno Oliveira', nota: 8.5 },
+                            { ra: '345678', nome: 'Carla Santos', nota: 6.0 }
+                        ]
+                    }
+                ];
+                localStorage.setItem('avaliacoes', JSON.stringify(avaliacoes));
+            }
+        }
+        
+        // Função para carregar turmas
+        function carregarTurmas() {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const selectTurma = document.getElementById('turma-indicadores');
+            const selectTurmaAluno = document.getElementById('turma-aluno');
+            const listaTurmas = document.getElementById('lista-turmas');
+            
+            // Limpa os selects
+            selectTurma.innerHTML = '';
+            selectTurmaAluno.innerHTML = '';
+            
+            // Adiciona opção padrão
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Selecione uma turma';
+            selectTurma.appendChild(defaultOption);
+            selectTurmaAluno.appendChild(defaultOption.cloneNode(true));
+            
+            if (turmas.length > 0) {
+                // Preenche os selects com as turmas
+                turmas.forEach(turma => {
+                    const option = document.createElement('option');
+                    option.value = turma.id;
+                    option.textContent = turma.nome;
+                    selectTurma.appendChild(option.cloneNode(true));
+                    selectTurmaAluno.appendChild(option);
+                });
+                
+                // Atualiza a lista de turmas
+                listaTurmas.innerHTML = '';
+                turmas.forEach(turma => {
+                    const turmaItem = document.createElement('div');
+                    turmaItem.className = 'turma-item';
+                    turmaItem.innerHTML = `
+                        <span class="turma-nome">${turma.nome}</span>
+                        <div class="acoes">
+                            <button class="btn-editar" data-id="${turma.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn-excluir" data-id="${turma.id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    listaTurmas.appendChild(turmaItem);
+                });
+                
+                // Seleciona a primeira turma por padrão
+                selectTurma.value = turmas[0].id;
+                selectTurmaAluno.value = turmas[0].id;
+                carregarAlunos(turmas[0].id);
+            } else {
+                listaTurmas.innerHTML = '<p class="empty-message">Nenhuma turma cadastrada.</p>';
+            }
+            
+            // Atualiza os gráficos
+            atualizarGraficos();
+        }
+        
+        // Função para carregar alunos
+        function carregarAlunos(turmaId) {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id === turmaId);
+            const listaAlunos = document.getElementById('lista-alunos');
+            
+            if (turma && turma.alunos && turma.alunos.length > 0) {
+                listaAlunos.innerHTML = '';
+                turma.alunos.forEach(aluno => {
+                    const alunoItem = document.createElement('div');
+                    alunoItem.className = 'aluno-item';
+                    alunoItem.innerHTML = `
+                        <span class="aluno-nome">${aluno.nome}</span>
+                        <div class="acoes">
+                            <button class="btn-editar" data-turma="${turmaId}" data-id="${aluno.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn-excluir" data-turma="${turmaId}" data-id="${aluno.id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    listaAlunos.appendChild(alunoItem);
+                });
+            } else {
+                listaAlunos.innerHTML = '<p class="empty-message">Nenhum aluno cadastrado nesta turma.</p>';
+            }
+        }
+        
+        // Função para adicionar turma
+        function adicionarTurma() {
+            const nomeTurma = document.getElementById('nova-turma').value.trim();
+            if (!nomeTurma) {
+                alert('Por favor, informe um nome para a turma.');
+                return;
+            }
+            
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            
+            // Verifica se já existe uma turma com esse nome
+            if (turmas.some(turma => turma.nome.toLowerCase() === nomeTurma.toLowerCase())) {
+                alert('Já existe uma turma com esse nome.');
+                return;
+            }
+            
+            const novaTurma = {
+                id: 'turma-' + Date.now(),
+                nome: nomeTurma,
+                alunos: []
+            };
+            
+            turmas.push(novaTurma);
+            localStorage.setItem('turmas', JSON.stringify(turmas));
+            
+            document.getElementById('nova-turma').value = '';
+            alert('Turma adicionada com sucesso!');
+            
+            // Atualiza a lista de turmas
+            carregarTurmas();
+        }
+        
+        // Função para adicionar aluno
+        function adicionarAluno() {
+            const turmaId = document.getElementById('turma-aluno').value;
+            const nomeAluno = document.getElementById('aluno-nome').value.trim();
+            
+            if (!turmaId) {
+                alert('Por favor, selecione uma turma.');
+                return;
+            }
+            
+            if (!nomeAluno) {
+                alert('Por favor, informe o nome do aluno.');
+                return;
+            }
+            
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turmaIndex = turmas.findIndex(t => t.id === turmaId);
+            
+            if (turmaIndex !== -1) {
+                // Verifica se já existe um aluno com esse nome na turma
+                if (turmas[turmaIndex].alunos.some(aluno => aluno.nome.toLowerCase() === nomeAluno.toLowerCase())) {
+                    alert('Já existe um aluno com esse nome nesta turma.');
+                    return;
+                }
+                
+                const novoAluno = {
+                    id: 'aluno-' + Date.now(),
+                    nome: nomeAluno,
+                    ra: Math.floor(100000 + Math.random() * 900000).toString()
+                };
+                
+                turmas[turmaIndex].alunos.push(novoAluno);
+                localStorage.setItem('turmas', JSON.stringify(turmas));
+                
+                document.getElementById('aluno-nome').value = '';
+                alert('Aluno adicionado com sucesso!');
+                
+                // Atualiza a lista de alunos
+                carregarAlunos(turmaId);
+            }
+        }
+        
+        // Função para editar turma
+        function editarTurma(turmaId) {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id === turmaId);
+            
+            if (turma) {
+                const novoNome = prompt('Editar nome da turma:', turma.nome);
+                if (novoNome !== null && novoNome.trim() !== '') {
+                    // Verifica se já existe uma turma com esse nome
+                    if (turmas.some(t => t.id !== turmaId && t.nome.toLowerCase() === novoNome.toLowerCase())) {
+                        alert('Já existe uma turma com esse nome.');
+                        return;
+                    }
+                    
+                    turma.nome = novoNome.trim();
+                    localStorage.setItem('turmas', JSON.stringify(turmas));
+                    alert('Turma atualizada com sucesso!');
+                    carregarTurmas();
+                }
+            }
+        }
+        
+        // Função para excluir turma
+        function excluirTurma(turmaId) {
+            if (confirm('Tem certeza que deseja excluir esta turma? Todos os alunos serão removidos.')) {
+                let turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+                turmas = turmas.filter(t => t.id !== turmaId);
+                localStorage.setItem('turmas', JSON.stringify(turmas));
+                alert('Turma excluída com sucesso!');
+                carregarTurmas();
+            }
+        }
+        
+        // Função para editar aluno
+        function editarAluno(turmaId, alunoId) {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id === turmaId);
+            
+            if (turma) {
+                const aluno = turma.alunos.find(a => a.id === alunoId);
+                if (aluno) {
+                    const novoNome = prompt('Editar nome do aluno:', aluno.nome);
+                    if (novoNome !== null && novoNome.trim() !== '') {
+                        // Verifica se já existe um aluno com esse nome na turma
+                        if (turma.alunos.some(a => a.id !== alunoId && a.nome.toLowerCase() === novoNome.toLowerCase())) {
+                            alert('Já existe um aluno com esse nome nesta turma.');
+                            return;
+                        }
+                        
+                        aluno.nome = novoNome.trim();
+                        localStorage.setItem('turmas', JSON.stringify(turmas));
+                        alert('Aluno atualizado com sucesso!');
+                        carregarAlunos(turmaId);
+                    }
+                }
+            }
+        }
+        
+        // Função para excluir aluno
+        function excluirAluno(turmaId, alunoId) {
+            if (confirm('Tem certeza que deseja excluir este aluno?')) {
+                const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+                const turma = turmas.find(t => t.id === turmaId);
+                
+                if (turma) {
+                    turma.alunos = turma.alunos.filter(a => a.id !== alunoId);
+                    localStorage.setItem('turmas', JSON.stringify(turmas));
+                    alert('Aluno excluído com sucesso!');
+                    carregarAlunos(turmaId);
+                }
+            }
+        }
+        
+        // Inicializa os gráficos
+        function inicializarGraficos() {
+            const ctxAulas = document.getElementById('chart-aulas').getContext('2d');
+            const ctxTarefas = document.getElementById('chart-tarefas').getContext('2d');
+            const ctxAprovacao = document.getElementById('chart-aprovacao').getContext('2d');
+            const ctxNotas = document.getElementById('chart-notas').getContext('2d');
+            
+            // Cores para os gráficos
+            const roxoPastel = '#9d7ad6';
+            const cinzaClaro = '#3d3d3d';
+            const branco = '#f0f0f0';
+            const verde = '#2ecc71';
+            const vermelho = '#e74c3c';
+            
+            chartAulas = new Chart(ctxAulas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Realizadas', 'Não Realizadas'],
+                    datasets: [{
+                        data: [75, 25],
+                        backgroundColor: [roxoPastel, cinzaClaro],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: branco }
+                        }
+                    }
+                }
+            });
+            
+            chartTarefas = new Chart(ctxTarefas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Realizadas', 'Não Realizadas'],
+                    datasets: [{
+                        data: [65, 35],
+                        backgroundColor: [roxoPastel, cinzaClaro],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: branco }
+                        }
+                    }
+                }
+            });
+            
+            chartAprovacao = new Chart(ctxAprovacao, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aprovados', 'Reprovados'],
+                    datasets: [{
+                        data: [80, 20],
+                        backgroundColor: [verde, vermelho],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: branco }
+                        }
+                    }
+                }
+            });
+            
+            chartNotas = new Chart(ctxNotas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['> 7', '≤ 7'],
+                    datasets: [{
+                        data: [60, 40],
+                        backgroundColor: [roxoPastel, cinzaClaro],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: branco }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Atualiza os gráficos com base nos dados
+        function atualizarGraficos() {
+            // Esta função seria preenchida com a lógica real de atualização
+            // dos gráficos baseada nos dados do bimestre e turma selecionados
+            console.log('Gráficos atualizados para o bimestre ' + 
+                document.getElementById('bimestre-indicadores').value + 
+                ' e turma ' + 
+                document.getElementById('turma-indicadores').value);
+        }
+    </script>
+</body>
+</html>

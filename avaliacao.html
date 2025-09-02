@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliação Bimestral - Let's Move</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --roxo-escuro: #2a1437;
+            --roxo: #4a2a7a;
+            --roxo-claro: #7b4fbb;
+            --roxo-pastel: #9d7ad6;
+            --cinza-escuro: #1a1a1a;
+            --cinza: #2d2d2d;
+            --cinza-claro: #3d3d3d;
+            --branco: #f0f0f0;
+            --verde: #2ecc71;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        body {
+            background-color: var(--cinza-escuro);
+            color: var(--branco);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--roxo-escuro);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .sports-container {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+        
+        .sport-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            color: var(--branco);
+            animation: iconAnimation 12s infinite ease-in-out;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        /* Cores e atrasos para cada ícone */
+        .sport-icon:nth-child(1) { background: #e74c3c; animation-delay: 0s; }    /* Basquete */
+        .sport-icon:nth-child(2) { background: #3498db; animation-delay: 1s; }    /* Futebol */
+        .sport-icon:nth-child(3) { background: #2ecc71; animation-delay: 2s; }    /* Tênis */
+        .sport-icon:nth-child(4) { background: #f1c40f; animation-delay: 3s; }    /* Vôlei */
+        .sport-icon:nth-child(5) { background: #9b59b6; animation-delay: 4s; }    /* Beisebol */
+        .sport-icon:nth-child(6) { background: #1abc9c; animation-delay: 5s; }    /* Rugby */
+        .sport-icon:nth-child(7) { background: #e67e22; animation-delay: 6s; }    /* Handebol */
+        .sport-icon:nth-child(8) { background: #d35400; animation-delay: 7s; }    /* Badminton */
+        .sport-icon:nth-child(9) { background: #27ae60; animation-delay: 8s; }    /* Ciclismo */
+        .sport-icon:nth-child(10) { background: #2980b9; animation-delay: 9s; }   /* Natação */
+        .sport-icon:nth-child(11) { background: #8e44ad; animation-delay: 10s; }  /* Ginástica */
+        .sport-icon:nth-child(12) { background: #c0392b; animation-delay: 11s; }  /* Boxe */
+        
+        @keyframes iconAnimation {
+            0%, 7% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+            }
+            8%, 100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotateY(180deg);
+            }
+        }
+        
+        .loading-text {
+            color: var(--branco);
+            font-size: 1.2rem;
+            margin-top: 20px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { opacity: 0.8; }
+        }
+        
+        .loading-bar {
+            width: 250px;
+            height: 6px;
+            background: var(--cinza);
+            border-radius: 3px;
+            margin-top: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--roxo-pastel), var(--roxo-claro));
+            border-radius: 3px;
+            animation: loading 3.5s ease-in-out forwards;
+        }
+        
+        @keyframes loading {
+            0% { width: 0; }
+            100% { width: 100%; }
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            color: var(--branco);
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-3px);
+        }
+        
+        .content-section {
+            background: var(--cinza);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .content-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--roxo-pastel);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--branco);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--roxo), var(--roxo-escuro));
+            color: var(--branco);
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, var(--roxo-claro), var(--roxo));
+        }
+        
+        /* Estilos específicos para Avaliação Bimestral */
+        .aluno-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid var(--cinza-claro);
+            background: var(--cinza);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .aluno-item:hover {
+            background: var(--cinza-claro);
+            transform: translateX(5px);
+        }
+        
+        .aluno-info {
+            flex: 1;
+        }
+        
+        .aluno-nome {
+            font-weight: 500;
+            color: var(--branco);
+        }
+        
+        .aluno-ra {
+            font-size: 0.9rem;
+            color: var(--roxo-pastel);
+        }
+        
+        .aluno-nota {
+            width: 80px;
+            padding: 10px;
+            background: var(--cinza-claro);
+            border: 1px solid var(--roxo);
+            border-radius: 6px;
+            color: var(--branco);
+            text-align: center;
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .aluno-nota:focus {
+            outline: none;
+            border-color: var(--roxo-pastel);
+            box-shadow: 0 0 0 3px rgba(155, 122, 214, 0.2);
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--roxo-pastel);
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+        }
+        
+        /* Nova seção de visualização */
+        .avaliacoes-salvas {
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .avaliacao-card {
+            background: var(--roxo-escuro);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--roxo-pastel);
+        }
+        
+        .avaliacao-card h4 {
+            color: var(--roxo-pastel);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .avaliacao-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 6px;
+        }
+        
+        .avaliacao-info p {
+            margin: 5px 0;
+        }
+        
+        .avaliacao-info strong {
+            color: var(--roxo-pastel);
+        }
+        
+        .data-com-hora {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--roxo-pastel);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: var(--cinza);
+            border-radius: 8px;
+            margin-top: auto;
+            width: 100%;
+            max-width: 800px;
+            border: 1px solid var(--cinza-claro);
+        }
+        
+        @media (max-width: 600px) {
+            .aluno-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .aluno-nota {
+                margin-top: 10px;
+                width: 100%;
+            }
+            
+            .sports-container {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .sport-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
+            }
+            
+            .loading-bar {
+                width: 200px;
+            }
+            
+            .content-section {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen">
+        <div class="sports-container">
+            <div class="sport-icon"><i class="fas fa-basketball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-futbol"></i></div>
+            <div class="sport-icon"><i class="fas fa-table-tennis"></i></div>
+            <div class="sport-icon"><i class="fas fa-volleyball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-baseball-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-football-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-bowling-ball"></i></div>
+            <div class="sport-icon"><i class="fas fa-hockey-puck"></i></div>
+            <div class="sport-icon"><i class="fas fa-bicycle"></i></div>
+            <div class="sport-icon"><i class="fas fa-swimmer"></i></div>
+            <div class="sport-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="sport-icon"><i class="fas fa-boxing-glove"></i></div>
+        </div>
+        <div class="loading-text">Carregando Avaliação Bimestral...</div>
+        <div class="loading-bar">
+            <div class="loading-progress"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+            <h1><i class="fas fa-clipboard-check"></i> Avaliação Bimestral</h1>
+        </header>
+
+        <div class="content-section">
+            <div class="form-group">
+                <label for="bimestre-avaliacao">Selecione o Bimestre:</label>
+                <select id="bimestre-avaliacao" class="form-control">
+                    <option value="1">1º Bimestre</option>
+                    <option value="2">2º Bimestre</option>
+                    <option value="3">3º Bimestre</option>
+                    <option value="4">4º Bimestre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="turma-avaliacao">Selecione a Turma:</label>
+                <select id="turma-avaliacao" class="form-control">
+                    <option value="">Carregando turmas...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="data-avaliacao">Data da Avaliação:</label>
+                <input type="date" id="data-avaliacao" class="form-control">
+            </div>
+
+            <div class="form-group search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="busca-aluno-avaliacao" class="form-control" placeholder="Pesquisar aluno...">
+            </div>
+
+            <div id="lista-alunos-avaliacao">
+                <!-- Lista de alunos será gerada aqui -->
+                <p>Selecione uma turma para carregar os alunos</p>
+            </div>
+
+            <button class="btn-primary" id="salvar-avaliacao">
+                <i class="fas fa-save"></i> Salvar Avaliação
+            </button>
+        </div>
+
+        <div class="content-section">
+            <h3><i class="fas fa-history"></i> Avaliações Salvas</h3>
+            <div id="avaliacoes-salvas" class="avaliacoes-salvas">
+                <!-- As avaliações salvas serão inseridas aqui pelo JavaScript -->
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2025 Desenvolvido por G-Company</p>
+        </footer>
+    </div>
+    <script>
+        // Simula o carregamento da página
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.querySelector('.loading-screen').style.opacity = '0';
+                document.querySelector('.container').style.opacity = '1';
+                
+                setTimeout(function() {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }, 500);
+            }, 3500);
+        });
+
+        // Carrega turmas do localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const selectTurma = document.getElementById('turma-avaliacao');
+            
+            if(turmas.length > 0) {
+                selectTurma.innerHTML = '';
+                turmas.forEach(turma => {
+                    const option = document.createElement('option');
+                    option.value = turma.id;
+                    option.textContent = turma.nome;
+                    selectTurma.appendChild(option);
+                });
+            } else {
+                selectTurma.innerHTML = '<option value="">Nenhuma turma cadastrada</option>';
+            }
+            
+            // Carrega alunos quando seleciona turma
+            selectTurma.addEventListener('change', function() {
+                carregarAlunosAvaliacao(this.value);
+                carregarAvaliacoesSalvas();
+            });
+            
+            // Filtro de busca de alunos
+            document.getElementById('busca-aluno-avaliacao').addEventListener('input', function() {
+                filtrarAlunos(this.value);
+            });
+            
+            // Carrega avaliações quando a data é selecionada
+            document.getElementById('data-avaliacao').addEventListener('change', function() {
+                carregarAvaliacoesSalvas();
+            });
+            
+            // Inicializa a visualização de avaliações salvas
+            carregarAvaliacoesSalvas();
+        });
+        
+        function carregarAlunosAvaliacao(idTurma) {
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id == idTurma);
+            
+            if(turma && turma.alunos) {
+                const lista = document.getElementById('lista-alunos-avaliacao');
+                lista.innerHTML = '';
+                
+                turma.alunos.forEach(aluno => {
+                    const item = document.createElement('div');
+                    item.className = 'aluno-item';
+                    item.innerHTML = `
+                        <div class="aluno-info">
+                            <div class="aluno-nome">${aluno.nome}</div>
+                            <div class="aluno-ra">RA: ${aluno.ra}</div>
+                        </div>
+                        <input type="number" min="0" max="10" step="0.1" class="aluno-nota" 
+                               id="nota-av-${aluno.ra}" placeholder="Nota">
+                    `;
+                    lista.appendChild(item);
+                    
+                    // Adiciona evento ao campo de nota
+                    const notaInput = item.querySelector('.aluno-nota');
+                    notaInput.addEventListener('change', function() {
+                        let valor = parseFloat(this.value);
+                        if (isNaN(valor)) valor = 0;
+                        if (valor < 0) this.value = 0;
+                        if (valor > 10) this.value = 10;
+                    });
+                });
+            } else {
+                document.getElementById('lista-alunos-avaliacao').innerHTML = '<p>Nenhum aluno encontrado nesta turma.</p>';
+            }
+        }
+        
+        function filtrarAlunos(termo) {
+            const alunosItems = document.querySelectorAll('.aluno-item');
+            termo = termo.toLowerCase();
+            
+            alunosItems.forEach(item => {
+                const nome = item.querySelector('.aluno-nome').textContent.toLowerCase();
+                const ra = item.querySelector('.aluno-ra').textContent.toLowerCase();
+                
+                if (nome.includes(termo) || ra.includes(termo)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+        
+        // Salvar avaliações
+        document.getElementById('salvar-avaliacao').addEventListener('click', function() {
+            const turmaId = document.getElementById('turma-avaliacao').value;
+            const dataAvaliacao = document.getElementById('data-avaliacao').value;
+            
+            if(!turmaId) {
+                alert('Selecione uma turma primeiro!');
+                return;
+            }
+            
+            if(!dataAvaliacao) {
+                alert('Selecione uma data para a avaliação!');
+                return;
+            }
+            
+            const turmas = JSON.parse(localStorage.getItem('turmas')) || [];
+            const turma = turmas.find(t => t.id == turmaId);
+            
+            if(!turma || !turma.alunos) return;
+            
+            const avaliacaoData = {
+                id: Date.now(), // ID único para cada avaliação
+                bimestre: document.getElementById('bimestre-avaliacao').value,
+                data: dataAvaliacao,
+                turmaId: turmaId,
+                turmaNome: document.getElementById('turma-avaliacao').options[document.getElementById('turma-avaliacao').selectedIndex].text,
+                timestamp: new Date().getTime(),
+                hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+                alunos: []
+            };
+            
+            const alunosItems = document.querySelectorAll('#lista-alunos-avaliacao .aluno-item');
+            alunosItems.forEach(item => {
+                if (item.style.display !== 'none') { // Apenas alunos visíveis (não filtrados)
+                    const ra = item.querySelector('.aluno-ra').textContent.match(/RA: (\d+)/)[1];
+                    const nome = item.querySelector('.aluno-nome').textContent;
+                    const notaInput = item.querySelector('.aluno-nota');
+                    const nota = notaInput.value ? parseFloat(notaInput.value) : 0;
+                    
+                    avaliacaoData.alunos.push({
+                        ra: ra,
+                        nome: nome,
+                        nota: nota
+                    });
+                }
+            });
+            
+            let avaliacoes = JSON.parse(localStorage.getItem('avaliacoes')) || [];
+            avaliacoes.push(avaliacaoData);
+            localStorage.setItem('avaliacoes', JSON.stringify(avaliacoes));
+            
+            alert('Avaliação bimestral salva com sucesso!');
+            
+            // Limpa os campos de nota
+            document.querySelectorAll('.aluno-nota').forEach(input => {
+                input.value = '';
+            });
+            
+            // Atualiza a visualização
+            carregarAvaliacoesSalvas();
+        });
+        
+        // Função para carregar avaliações salvas
+        function carregarAvaliacoesSalvas() {
+            const dataSelecionada = document.getElementById('data-avaliacao').value;
+            const turmaId = document.getElementById('turma-avaliacao').value;
+            const avaliacoes = JSON.parse(localStorage.getItem('avaliacoes')) || [];
+            const avaliacoesSalvasDiv = document.getElementById('avaliacoes-salvas');
+            
+            // Filtra avaliações pela turma selecionada
+            let avaliacoesFiltradas = avaliacoes;
+            if (turmaId) {
+                avaliacoesFiltradas = avaliacoes.filter(avaliacao => avaliacao.turmaId === turmaId);
+            }
+            
+            // Se houver data selecionada, filtra por data também
+            if (dataSelecionada) {
+                avaliacoesFiltradas = avaliacoesFiltradas.filter(avaliacao => avaliacao.data === dataSelecionada);
+            }
+            
+            // Ordena por timestamp (mais recente primeiro)
+            avaliacoesFiltradas.sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (avaliacoesFiltradas.length > 0) {
+                avaliacoesSalvasDiv.innerHTML = '';
+                
+                avaliacoesFiltradas.forEach(avaliacao => {
+                    const avaliacaoCard = document.createElement('div');
+                    avaliacaoCard.className = 'avaliacao-card';
+                    
+                    // Calcular estatísticas
+                    const totalAlunos = avaliacao.alunos.length;
+                    const media = totalAlunos > 0 ? 
+                        (avaliacao.alunos.reduce((sum, aluno) => sum + aluno.nota, 0) / totalAlunos).toFixed(1) : 
+                        0;
+                    
+                    avaliacaoCard.innerHTML = `
+                        <h4><i class="fas fa-clipboard-check"></i> ${avaliacao.turmaNome}</h4>
+                        <div class="avaliacao-info">
+                            <p><strong>Bimestre:</strong> ${avaliacao.bimestre}º</p>
+                            <p><strong>Média da Turma:</strong> ${media}</p>
+                            <div class="data-com-hora">
+                                <span>${formatarData(avaliacao.data)}</span>
+                                <span>${avaliacao.hora}</span>
+                            </div>
+                        </div>
+                    `;
+                    avaliacoesSalvasDiv.appendChild(avaliacaoCard);
+                });
+            } else {
+                avaliacoesSalvasDiv.innerHTML = '<p>Nenhuma avaliação salva para os filtros selecionados.</p>';
+            }
+        }
+        
+        // Função auxiliar para formatar data
+        function formatarData(data) {
+            if (!data) return '';
+            const partes = data.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+    </script>
+</body>
+</html>
